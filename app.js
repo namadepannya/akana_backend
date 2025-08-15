@@ -5,6 +5,7 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const sequelize = require('./config/database');
 const authRoutes = require('./routes/auth');
+const typeBoxRoutes = require('./routes/type_box');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
@@ -30,6 +31,7 @@ app.use(cors({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/auth', authRoutes);
+app.use('/typebox', typeBoxRoutes);
 
 sequelize.authenticate()
   .then(() => {
@@ -37,7 +39,7 @@ sequelize.authenticate()
     return sequelize.sync(); // kalau mau auto-create tabel
   })
   .then(() => {
-    app.listen(3001, () => console.log('🚀 Server running on port 3000'));
+    app.listen(3001, () => console.log('🚀 Server running on port 3001'));
   })
   .catch(err => console.error('❌ DB Error:', err));
 // catch 404 and forward to error handler
