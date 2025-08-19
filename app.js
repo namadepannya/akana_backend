@@ -37,7 +37,7 @@ sequelize.authenticate()
     return sequelize.sync(); // kalau mau auto-create tabel
   })
   .then(() => {
-    app.listen(3001, () => console.log('🚀 Server running on port 3000'));
+    app.listen(3001, () => console.log('🚀 Server running on port 3001'));
   })
   .catch(err => console.error('❌ DB Error:', err));
 // catch 404 and forward to error handler
