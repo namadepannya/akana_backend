@@ -1,23 +1,65 @@
 const TypeBox = require('../models/typeBox');
+const { Op } = require('sequelize');
+
+
 
 // Helper untuk response standar
-const sendResponse = (res, statusCode, status, message, data = null) => {
-  return res.status(statusCode).json({ status, message, data });
+const sendResponse = (res, statusCode, status, message, data = null, pagination = null) => {
+  const response = { status, message };
+
+  if (pagination) {
+    response.pagination = pagination;
+  }
+
+  if (data !== null) {
+    response.data = data;
+  }
+
+  return res.status(statusCode).json(response);
 };
+
 
 // GET all type boxes
 exports.getAll = async (req, res) => {
   try {
-    const typeBoxes = await TypeBox.findAll({
-      where: { is_deleted: false },
-      order: [['id', 'ASC']]
+    let { page = 1, limit = 10, search = '' } = req.query;
+
+    page = parseInt(page);
+    limit = parseInt(limit);
+
+    const offset = (page - 1) * limit;
+
+    var whereClause = { is_deleted: false };
+
+   if (search) {
+  console.log(`Searching for: ${search}`);
+  whereClause = {
+    [Op.or]: [
+      { code: { [Op.like]: `%${search}%` } },
+      { description: { [Op.like]: `%${search}%` } }
+    ]
+  };
+}
+
+    const { count, rows } = await TypeBox.findAndCountAll({
+      where: whereClause,
+      order: [['id', 'ASC']],
+      limit,
+      offset,
     });
-    sendResponse(res, 200, 'success', 'Type boxes fetched successfully', typeBoxes);
+
+    sendResponse(res, 200, 'success', 'Type boxes fetched successfully', rows, {
+      totalItems: count,
+      totalPages: Math.ceil(count / limit),
+      currentPage: page,
+    });
   } catch (error) {
     console.error(error);
     sendResponse(res, 500, 'error', 'Failed to fetch type boxes');
   }
 };
+
+
 
 // GET single type box by id
 exports.getById = async (req, res) => {
