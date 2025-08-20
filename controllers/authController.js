@@ -51,14 +51,20 @@ exports.login = async (req, res) => {
         message: 'User not found'
       });
     }
+const match = await bcrypt.compare(password, user.password);
 
-    const match = await bcrypt.compare(password, user.password);
-    if (!match) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid credentials'
-      });
-    }
+// Debug log
+console.log("Password dari Postman:", password);
+console.log("Password dari DB (hashed):", user.password);
+console.log("Hasil compare:", match);
+
+if (!match) {
+  return res.status(401).json({
+    success: false,
+    message: 'Invalid credentials'
+  });
+}
+
 
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
