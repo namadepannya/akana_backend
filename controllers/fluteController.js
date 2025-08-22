@@ -5,17 +5,40 @@ const sendResponse = (res, statusCode, success, message, data = null, error = nu
   res.status(statusCode).json({ success, message, data, error });
 };
 
-// Get all flutes
+// Get all flutes with pagination & search
 exports.getAll = async (req, res) => {
   try {
-    const flutes = await Flute.findAll({
-      where: { is_deleted: false },
-      include: [{ model: TypeBox, as: 'typeBox' }]
+    const { page = 1, limit = 10, search = "" } = req.query;
+
+    const offset = (page - 1) * limit;
+
+    const where = {
+      is_deleted: false,
+    };
+
+    // kalau ada keyword search, filter ke kolom kode_flute
+    if (search) {
+      where.kode_flute = { [Op.like]: `%${search}%` };
+    }
+
+    const { count, rows } = await Flute.findAndCountAll({
+      where,
+      include: [{ model: TypeBox, as: "typeBox" }],
+      offset: parseInt(offset),
+      limit: parseInt(limit),
+      order: [["createdAt", "DESC"]],
     });
 
-    return sendResponse(res, 200, true, 'Flutes retrieved successfully', flutes);
+    return res.status(200).json({
+      success: true,
+      message: "Flutes retrieved successfully",
+      items: rows,               // isi data
+      currentPage: parseInt(page),
+      totalPages: Math.ceil(count / limit),
+      totalItems: count,
+    });
   } catch (error) {
-    return sendResponse(res, 500, false, 'Error retrieving flutes', null, error.message);
+    return sendResponse(res, 500, false, "Error retrieving flutes", null, error.message);
   }
 };
 
