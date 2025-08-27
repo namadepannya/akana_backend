@@ -1,8 +1,10 @@
+// middleware/auth.js
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 function authMiddleware(req, res, next) {
-  const token = req.headers['authorization']?.split(' ')[1];
+  const header = req.headers['authorization'];
+  const token = header && header.split(' ')[1];
   if (!token) return res.status(401).json({ message: 'Token missing' });
 
   try {
@@ -16,6 +18,7 @@ function authMiddleware(req, res, next) {
 
 function roleMiddleware(roles = []) {
   return (req, res, next) => {
+    if (!req.user) return res.status(401).json({ message: 'Unauthorized' });
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({ message: 'Forbidden' });
     }

@@ -1,93 +1,130 @@
+// controllers/costumerController.js
 const Customer = require('../models/customer');
+const { Op } = require('sequelize');
 
-// Get all customers
+// helper standar response
+const sendResponse = (res, statusCode, status, message, data = null, pagination = null) => {
+  const response = { status, message };
+  if (pagination) response.pagination = pagination;
+  if (data !== null) response.data = data;
+  return res.status(statusCode).json(response);
+};
+
+// GET all customers (search + pagination)
 exports.getAll = async (req, res) => {
   try {
-    const customers = await Customer.findAll({
-      where: { is_deleted: false }
+    let { page = 1, limit = 10, search = '' } = req.query;
+    page = parseInt(page) || 1;
+    limit = parseInt(limit) || 10;
+
+    // safety
+    if (page < 1) page = 1;
+    if (limit < 1) limit = 10;
+    if (limit > 200) limit = 200; // hard cap to avoid abuse
+
+    const offset = (page - 1) * limit;
+
+    // base where
+    let whereClause = { is_deleted: false };
+
+    if (search && search.toString().trim() !== '') {
+      const q = `%${search}%`;
+      whereClause = {
+        is_deleted: false,
+        [Op.or]: [
+          { name: { [Op.like]: q } },
+          { phone: { [Op.like]: q } },
+          { email: { [Op.like]: q } },
+          { address: { [Op.like]: q } }
+        ]
+      };
+    }
+
+    const { count, rows } = await Customer.findAndCountAll({
+      where: whereClause,
+      limit,
+      offset,
+      order: [['id', 'DESC']]
     });
-    res.json(customers);
-  } catch (error) {
-    res.status(500).json({ message: 'Error retrieving customers', error });
+
+    const totalPages = Math.max(1, Math.ceil(count / limit));
+
+    return sendResponse(res, 200, 'success', 'Customers retrieved', rows, {
+      page,
+      limit,
+      totalItems: count,
+      totalPages
+    });
+  } catch (err) {
+    console.error(err);
+    return sendResponse(res, 500, 'error', 'Error retrieving customers', null);
   }
 };
 
-// Get customer by ID
+// GET single customer by id
 exports.getById = async (req, res) => {
   try {
-    const customer = await Customer.findOne({
-      where: { id: req.params.id, is_deleted: false }
-    });
-
-    if (!customer) {
-      return res.status(404).json({ message: 'Customer not found' });
-    }
-
-    res.json(customer);
-  } catch (error) {
-    res.status(500).json({ message: 'Error retrieving customer', error });
+    const customer = await Customer.findOne({ where: { id: req.params.id, is_deleted: false } });
+    if (!customer) return sendResponse(res, 404, 'error', 'Customer not found', null);
+    return sendResponse(res, 200, 'success', 'Customer retrieved', customer);
+  } catch (err) {
+    console.error(err);
+    return sendResponse(res, 500, 'error', 'Error retrieving customer', null);
   }
 };
 
-// Create new customer
+// CREATE new customer
 exports.create = async (req, res) => {
   try {
-    const { name, phone, email, address, npwp, created_by } = req.body;
-
-    const newCustomer = await Customer.create({
-      name,
-      phone,
-      email,
-      address,
-      npwp,
-      created_by
-    });
-
-    res.status(201).json(newCustomer);
-  } catch (error) {
-    res.status(500).json({ message: 'Error creating customer', error });
+    const payload = {
+      name: req.body.name,
+      phone: req.body.phone || null,
+      email: req.body.email || null,
+      address: req.body.address || null,
+      npwp: req.body.npwp || null,
+      created_by: req.user ? req.user.id : null
+    };
+    const created = await Customer.create(payload);
+    return sendResponse(res, 201, 'success', 'Customer created', created);
+  } catch (err) {
+    console.error(err);
+    return sendResponse(res, 500, 'error', 'Error creating customer', null);
   }
 };
 
-// Update customer
+// UPDATE customer
 exports.update = async (req, res) => {
   try {
-    const { name, phone, email, address, npwp, updated_by } = req.body;
-
     const customer = await Customer.findOne({ where: { id: req.params.id, is_deleted: false } });
+    if (!customer) return sendResponse(res, 404, 'error', 'Customer not found', null);
 
-    if (!customer) {
-      return res.status(404).json({ message: 'Customer not found' });
-    }
+    const updates = {
+      name: req.body.name ?? customer.name,
+      phone: req.body.phone ?? customer.phone,
+      email: req.body.email ?? customer.email,
+      address: req.body.address ?? customer.address,
+      npwp: req.body.npwp ?? customer.npwp,
+      updated_by: req.user ? req.user.id : null
+    };
 
-    await customer.update({
-      name,
-      phone,
-      email,
-      address,
-      npwp,
-      updated_by
-    });
-
-    res.json(customer);
-  } catch (error) {
-    res.status(500).json({ message: 'Error updating customer', error });
+    await customer.update(updates);
+    return sendResponse(res, 200, 'success', 'Customer updated', customer);
+  } catch (err) {
+    console.error(err);
+    return sendResponse(res, 500, 'error', 'Error updating customer', null);
   }
 };
 
-// Soft delete customer
+// DELETE (soft) customer
 exports.delete = async (req, res) => {
   try {
     const customer = await Customer.findOne({ where: { id: req.params.id, is_deleted: false } });
-
-    if (!customer) {
-      return res.status(404).json({ message: 'Customer not found' });
-    }
+    if (!customer) return sendResponse(res, 404, 'error', 'Customer not found', null);
 
     await customer.update({ is_deleted: true });
-
-    res.json({ message: 'Customer deleted successfully (soft delete)' });
-  } catch (error) {
-    res.status(500).json({ message: 'Error deleting customer', error });
+    return sendResponse(res, 200, 'success', 'Customer deleted (soft)', null);
+  } catch (err) {
+    console.error(err);
+    return sendResponse(res, 500, 'error', 'Error deleting customer', null);
   }
 };

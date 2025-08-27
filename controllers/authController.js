@@ -1,3 +1,4 @@
+// controllers/authController.js
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
@@ -51,20 +52,15 @@ exports.login = async (req, res) => {
         message: 'User not found'
       });
     }
-const match = await bcrypt.compare(password, user.password);
 
-// Debug log
-console.log("Password dari Postman:", password);
-console.log("Password dari DB (hashed):", user.password);
-console.log("Hasil compare:", match);
+    const match = await bcrypt.compare(password, user.password);
 
-if (!match) {
-  return res.status(401).json({
-    success: false,
-    message: 'Invalid credentials'
-  });
-}
-
+    if (!match) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid credentials'
+      });
+    }
 
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
@@ -91,5 +87,38 @@ if (!match) {
       message: 'Login failed',
       error: err.message
     });
+  }
+};
+
+// ME (current user)
+exports.me = async (req, res) => {
+  try {
+    // req.user diset oleh middleware auth (id, email, role)
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+
+    const user = await User.findByPk(userId, {
+      attributes: ['id', 'name', 'email', 'role']
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    return res.json({
+      success: true,
+      message: 'User info',
+      data: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
+    });
+  } catch (err) {
+    console.error('me error', err);
+    return res.status(500).json({ success: false, message: 'Server error', error: err.message });
   }
 };
