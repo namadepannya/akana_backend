@@ -1,3 +1,4 @@
+// models/User.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
@@ -22,9 +23,15 @@ const User = sequelize.define('User', {
   is_deleted: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
+  },
+  // new: last_active for presence
+  last_active: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    defaultValue: null
   }
 }, {
-  underscored: true, 
+  underscored: true,
   timestamps: true,
   tableName: 'users'
 });
