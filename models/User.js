@@ -17,7 +17,7 @@ const User = sequelize.define('User', {
     allowNull: false
   },
   role: {
-    type: DataTypes.ENUM('admin', 'sales', 'dll'),
+    type: DataTypes.ENUM('admin', 'sales', 'dll', 'user'),
     allowNull: false
   },
   is_deleted: {
