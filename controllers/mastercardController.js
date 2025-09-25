@@ -24,18 +24,44 @@ exports.getAll = async (req, res) => {
   }
 };
 
-// GET single mastercard by ID
-exports.getById = async (req, res) => {
+// GET single mastercard by PK (nomc)
+// Di mastercardController.js, update fungsi getByNomc:
+exports.getByNomc = async (req, res) => {
   try {
     const mastercard = await Mastercard.findOne({
-      where: { id: req.params.id, is_deleted: false },
+      where: { nomc: req.params.nomc, is_deleted: false },
       include: [
         { model: Customer, as: 'customer' },
         { model: TypeBox, as: 'typeBox' },
         { model: Flute, as: 'flute' },
         { model: PaperSpec, as: 'innerPaper' },
         { model: PaperSpec, as: 'mediumPaper' },
-        { model: PaperSpec, as: 'outerPaper' }
+        { model: PaperSpec, as: 'outerPaper' },
+        // Tambahkan data opsional
+        { model: Layer, as: 'layers', include: [
+          { model: Flute, as: 'flute' },
+          { model: PaperSpec, as: 'innerPaper' },
+          { model: PaperSpec, as: 'mediumPaper' },
+          { model: PaperSpec, as: 'outerPaper' }
+        ]},
+        { model: Pad, as: 'pads', include: [
+          { model: Flute, as: 'flute' },
+          { model: PaperSpec, as: 'innerPaper' },
+          { model: PaperSpec, as: 'mediumPaper' },
+          { model: PaperSpec, as: 'outerPaper' }
+        ]},
+        { model: PartisiPanjang, as: 'partisiPanjang', include: [
+          { model: Flute, as: 'flute' },
+          { model: PaperSpec, as: 'innerPaper' },
+          { model: PaperSpec, as: 'mediumPaper' },
+          { model: PaperSpec, as: 'outerPaper' }
+        ]},
+        { model: PartisiLebar, as: 'partisiLebar', include: [
+          { model: Flute, as: 'flute' },
+          { model: PaperSpec, as: 'innerPaper' },
+          { model: PaperSpec, as: 'mediumPaper' },
+          { model: PaperSpec, as: 'outerPaper' }
+        ]}
       ]
     });
 
@@ -52,52 +78,18 @@ exports.getById = async (req, res) => {
 // CREATE new mastercard
 exports.create = async (req, res) => {
   try {
-    const {
-      nomc, customer_id, nama_barang, 
-      panjang, lebar, tinggi, flute_id,
-      inner_paper_id, medium_paper_id, outer_paper_id,
-      colors_count, colors, joint_type,
-      pcs_per_ikat, type_packing, created_by
-    } = req.body;
-
-    const newMastercard = await Mastercard.create({
-      nomc,
-      customer_id,
-      nama_barang,
-      panjang,
-      lebar,
-      tinggi,
-      flute_id,
-      inner_paper_id,
-      medium_paper_id,
-      outer_paper_id,
-      colors_count,
-      colors,
-      joint_type,
-      pcs_per_ikat,
-      type_packing,
-      created_by
-    });
-
+    const newMastercard = await Mastercard.create(req.body);
     res.status(201).json(newMastercard);
   } catch (error) {
     res.status(500).json({ message: 'Error creating mastercard', error });
   }
 };
 
-// UPDATE mastercard
+// UPDATE mastercard by PK (nomc)
 exports.update = async (req, res) => {
   try {
-    const {
-      nomc, customer_id, nama_barang, 
-      panjang, lebar, tinggi, flute_id,
-      inner_paper_id, medium_paper_id, outer_paper_id,
-      colors_count, colors, joint_type,
-      pcs_per_ikat, type_packing, updated_by
-    } = req.body;
-
     const mastercard = await Mastercard.findOne({
-      where: { id: req.params.id, is_deleted: false }
+      where: { nomc: req.params.nomc, is_deleted: false }
     });
 
     if (!mastercard) {
@@ -109,24 +101,7 @@ exports.update = async (req, res) => {
       return res.status(403).json({ message: 'This mastercard is locked and cannot be updated' });
     }
 
-    await mastercard.update({
-      nomc,
-      customer_id,
-      nama_barang,
-      panjang,
-      lebar,
-      tinggi,
-      flute_id,
-      inner_paper_id,
-      medium_paper_id,
-      outer_paper_id,
-      colors_count,
-      colors,
-      joint_type,
-      pcs_per_ikat,
-      type_packing,
-      updated_by
-    });
+    await mastercard.update(req.body);
 
     res.json(mastercard);
   } catch (error) {
@@ -139,7 +114,7 @@ exports.clone = async (req, res) => {
   const t = await Mastercard.sequelize.transaction();
   try {
     const original = await Mastercard.findOne({
-      where: { id: req.params.id, is_deleted: false },
+      where: { nomc: req.params.nomc, is_deleted: false },
       transaction: t
     });
 
@@ -153,7 +128,7 @@ exports.clone = async (req, res) => {
 
     // Convert ke plain object
     let originalData = original.toJSON();
-    delete originalData.id;
+    delete originalData.nomc;       // PK harus unik → dihapus biar bisa ganti
     delete originalData.created_at;
     delete originalData.updated_at;
     delete originalData.updated_by;
@@ -180,4 +155,3 @@ exports.clone = async (req, res) => {
     res.status(500).json({ message: 'Error cloning mastercard', error });
   }
 };
-

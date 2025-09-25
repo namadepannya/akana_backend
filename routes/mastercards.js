@@ -3,19 +3,20 @@ var router = express.Router();
 const { authMiddleware, roleMiddleware } = require('../middleware/auth');
 const mastercardController = require('../controllers/mastercardController');
 
-// GET all mastercards
+// route/mastercards.js
 router.get('/', authMiddleware, mastercardController.getAll);
 
-// GET single mastercard by id
-router.get('/:id', authMiddleware, mastercardController.getById);
+// GET single mastercard by nomc
+router.get('/:nomc', authMiddleware, mastercardController.getByNomc);
 
-// CREATE new mastercard (hanya admin)
+// CREATE new mastercard (admin only)
 router.post('/', authMiddleware, roleMiddleware(['admin']), mastercardController.create);
 
-// UPDATE mastercard (hanya admin, tidak bisa update kalau locked)
-router.put('/:id', authMiddleware, roleMiddleware(['admin']), mastercardController.update);
+// UPDATE mastercard (admin only, tidak bisa update kalau locked)
+router.put('/:nomc', authMiddleware, roleMiddleware(['admin']), mastercardController.update);
 
-// CLONE mastercard (hanya admin)
-router.post('/:id/clone', authMiddleware, roleMiddleware(['admin']), mastercardController.clone);
+// CLONE mastercard (admin only)
+router.post('/:nomc/clone', authMiddleware, roleMiddleware(['admin']), mastercardController.clone);
+
 
 module.exports = router;

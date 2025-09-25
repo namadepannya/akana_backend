@@ -1,5 +1,6 @@
 const Flute = require('../models/flute');
 const TypeBox = require('../models/typeBox');
+const { Op } = require('sequelize');
 
 const sendResponse = (res, statusCode, success, message, data = null, error = null) => {
   res.status(statusCode).json({ success, message, data, error });
