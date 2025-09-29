@@ -19,6 +19,11 @@ const Mastercard = sequelize.define('Mastercard', {
   outer_paper_id: { type: DataTypes.INTEGER },
   colors_count: { type: DataTypes.INTEGER },
   colors: { type: DataTypes.JSONB },
+  // TAMBAHAN: Field warna yang hilang
+  warna_1: { type: DataTypes.STRING(100) },
+  warna_2: { type: DataTypes.STRING(100) },
+  warna_3: { type: DataTypes.STRING(100) },
+  warna_4: { type: DataTypes.STRING(100) },
   joint_type: { type: DataTypes.STRING(100) },
   pcs_per_ikat: { type: DataTypes.INTEGER },
   type_packing: { type: DataTypes.STRING(100) },

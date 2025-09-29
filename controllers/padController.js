@@ -31,11 +31,11 @@ exports.getByNomc = async (req, res) => {
 };
 
 // CREATE new pad
+// CREATE new pad(s) - HANDLE ARRAY
 exports.create = async (req, res) => {
   try {
     const { nomc } = req.params;
     
-    // Verify mastercard exists
     const mastercard = await Mastercard.findOne({ 
       where: { nomc, is_deleted: false } 
     });
@@ -44,16 +44,37 @@ exports.create = async (req, res) => {
       return sendResponse(res, 404, 'error', 'Mastercard not found');
     }
 
-    const padData = {
-      ...req.body,
-      nomc
-    };
+    // PERBAIKAN: Handle array data
+    const padsArray = Array.isArray(req.body) ? req.body : [req.body];
+    
+    console.log('📥 Received pads data:', padsArray);
+    
+    const createdPads = await Promise.all(
+      padsArray.map(padItem => 
+        Pad.create({
+          nomc,
+          ukuran: padItem.ukuran,
+          qty: padItem.qty,
+          flutes_id: padItem.flutes_id,
+          inner_paper_id: padItem.inner_paper_id,
+          medium_paper_id: padItem.medium_paper_id,
+          outer_paper_id: padItem.outer_paper_id
+        })
+      )
+    );
 
-    const newPad = await Pad.create(padData);
-    return sendResponse(res, 201, 'success', 'Pad created successfully', newPad);
+    console.log('✅ Created pads:', createdPads);
+
+    return sendResponse(
+      res, 
+      201, 
+      'success', 
+      `${createdPads.length} pad(s) created successfully`, 
+      createdPads
+    );
   } catch (error) {
-    console.error(error);
-    return sendResponse(res, 500, 'error', 'Error creating pad');
+    console.error('❌ Pad creation error:', error);
+    return sendResponse(res, 500, 'error', 'Error creating pad', error.message);
   }
 };
 

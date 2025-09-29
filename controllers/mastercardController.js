@@ -1,9 +1,13 @@
+require('../models/index'); 
 const Mastercard = require('../models/mastercard');
 const Customer = require('../models/customer');
 const TypeBox = require('../models/typeBox');
 const Flute = require('../models/flute');
 const PaperSpec = require('../models/PaperSpec');
-
+const Layer = require('../models/layer');
+const Pad = require('../models/pad');
+const PartisiPanjang = require('../models/partisiPanjang');
+const PartisiLebar = require('../models/partisiLebar');
 // GET all mastercards
 exports.getAll = async (req, res) => {
   try {
@@ -78,10 +82,30 @@ exports.getByNomc = async (req, res) => {
 // CREATE new mastercard
 exports.create = async (req, res) => {
   try {
-    const newMastercard = await Mastercard.create(req.body);
+    console.log("Received data:", JSON.stringify(req.body, null, 2));
+    
+    // PERBAIKAN: Pastikan colors_count sesuai dengan jumlah warna yang diisi
+    const colors = [];
+    if (req.body.warna_1) colors.push(req.body.warna_1);
+    if (req.body.warna_2) colors.push(req.body.warna_2);
+    if (req.body.warna_3) colors.push(req.body.warna_3);
+    if (req.body.warna_4) colors.push(req.body.warna_4);
+    
+    const mastercardData = {
+      ...req.body,
+      colors_count: colors.length, // PERBAIKAN: Set berdasarkan jumlah warna aktual
+      colors: colors.length > 0 ? colors : null // PERBAIKAN: Simpan sebagai JSONB array
+    };
+
+    const newMastercard = await Mastercard.create(mastercardData);
     res.status(201).json(newMastercard);
   } catch (error) {
-    res.status(500).json({ message: 'Error creating mastercard', error });
+    console.error("Error creating mastercard:", error);
+    res.status(500).json({ 
+      message: 'Error creating mastercard', 
+      error: error.message,
+      details: error.errors?.map(e => e.message) || []
+    });
   }
 };
 

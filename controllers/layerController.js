@@ -31,6 +31,7 @@ exports.getByNomc = async (req, res) => {
 };
 
 // CREATE new layer
+// CREATE new layer(s) - HANDLE ARRAY
 exports.create = async (req, res) => {
   try {
     const { nomc } = req.params;
@@ -44,16 +45,38 @@ exports.create = async (req, res) => {
       return sendResponse(res, 404, 'error', 'Mastercard not found');
     }
 
-    const layerData = {
-      ...req.body,
-      nomc
-    };
+    // PERBAIKAN: Handle array data
+    const layersArray = Array.isArray(req.body) ? req.body : [req.body];
+    
+    console.log('📥 Received layers data:', layersArray);
+    
+    // Create multiple layers
+    const createdLayers = await Promise.all(
+      layersArray.map(layerItem => 
+        Layer.create({
+          nomc,
+          ukuran: layerItem.ukuran,
+          qty: layerItem.qty,
+          flutes_id: layerItem.flutes_id,
+          inner_paper_id: layerItem.inner_paper_id,
+          medium_paper_id: layerItem.medium_paper_id,
+          outer_paper_id: layerItem.outer_paper_id
+        })
+      )
+    );
 
-    const newLayer = await Layer.create(layerData);
-    return sendResponse(res, 201, 'success', 'Layer created successfully', newLayer);
+    console.log('✅ Created layers:', createdLayers);
+
+    return sendResponse(
+      res, 
+      201, 
+      'success', 
+      `${createdLayers.length} layer(s) created successfully`, 
+      createdLayers
+    );
   } catch (error) {
-    console.error(error);
-    return sendResponse(res, 500, 'error', 'Error creating layer');
+    console.error('❌ Layer creation error:', error);
+    return sendResponse(res, 500, 'error', 'Error creating layer', error.message);
   }
 };
 

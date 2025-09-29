@@ -31,11 +31,11 @@ exports.getByNomc = async (req, res) => {
 };
 
 // CREATE new partisi lebar
+// CREATE new partisi lebar - HANDLE ARRAY
 exports.create = async (req, res) => {
   try {
     const { nomc } = req.params;
     
-    // Verify mastercard exists
     const mastercard = await Mastercard.findOne({ 
       where: { nomc, is_deleted: false } 
     });
@@ -44,16 +44,37 @@ exports.create = async (req, res) => {
       return sendResponse(res, 404, 'error', 'Mastercard not found');
     }
 
-    const partisiData = {
-      ...req.body,
-      nomc
-    };
+    // PERBAIKAN: Handle array data
+    const partisiArray = Array.isArray(req.body) ? req.body : [req.body];
+    
+    console.log('📥 Received partisi lebar data:', partisiArray);
+    
+    const createdPartisi = await Promise.all(
+      partisiArray.map(item => 
+        PartisiLebar.create({
+          nomc,
+          ukuran: item.ukuran,
+          qty: item.qty,
+          flutes_id: item.flutes_id,
+          inner_paper_id: item.inner_paper_id,
+          medium_paper_id: item.medium_paper_id,
+          outer_paper_id: item.outer_paper_id
+        })
+      )
+    );
 
-    const newPartisiLebar = await PartisiLebar.create(partisiData);
-    return sendResponse(res, 201, 'success', 'Partisi lebar created successfully', newPartisiLebar);
+    console.log('✅ Created partisi lebar:', createdPartisi);
+
+    return sendResponse(
+      res, 
+      201, 
+      'success', 
+      `${createdPartisi.length} partisi lebar created successfully`, 
+      createdPartisi
+    );
   } catch (error) {
-    console.error(error);
-    return sendResponse(res, 500, 'error', 'Error creating partisi lebar');
+    console.error('❌ Partisi lebar creation error:', error);
+    return sendResponse(res, 500, 'error', 'Error creating partisi lebar', error.message);
   }
 };
 

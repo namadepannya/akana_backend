@@ -5,7 +5,8 @@ const logger = require('morgan');
 const cors = require('cors');
 const createError = require('http-errors');
 
-const { sequelize } = require('./models'); // ✅ load semua model + relasi
+// ✅ HANYA BUTUH 1 BARIS INI SAJA
+require('./models'); // Setup semua models + relations
 
 // Routes
 const authRoutes = require('./routes/auth');
@@ -23,7 +24,7 @@ const mastercardRouter = require('./routes/mastercards');
 
 const app = express();
 
-// view engine setup
+// Middleware setup...
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 
@@ -52,6 +53,8 @@ app.use("/api/pads", padRoutes);
 app.use("/api/partisi_panjang", partisiPanjangRoutes);
 app.use("/api/partisi_lebar", partisiLebarRoutes);
 
+// Database connection
+const sequelize = require('./config/database');
 sequelize.authenticate()
   .then(() => {
     console.log('✅ Database connected');
@@ -62,10 +65,9 @@ sequelize.authenticate()
   })
   .catch(err => console.error('❌ DB Error:', err));
 
-// catch 404
+// Error handlers
 app.use((req, res, next) => next(createError(404)));
 
-// error handler
 app.use((err, req, res, next) => {
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};

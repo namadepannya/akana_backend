@@ -1,6 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
-const TypeBox = require('./typeBox'); // karena ada relasi type_box_id
 
 const Flute = sequelize.define('Flute', {
   id: {
@@ -11,10 +10,6 @@ const Flute = sequelize.define('Flute', {
   type_box_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
-    references: {
-      model: TypeBox,
-      key: 'id'
-    },
     onUpdate: 'CASCADE',
     onDelete: 'RESTRICT'
   },
@@ -67,8 +62,5 @@ const Flute = sequelize.define('Flute', {
   timestamps: true, // created_at & updated_at
   tableName: 'flutes'
 });
-
-// Relasi ke TypeBox
-Flute.belongsTo(TypeBox, { foreignKey: 'type_box_id', as: 'typeBox' });
 
 module.exports = Flute;
