@@ -8,28 +8,87 @@ const Layer = require('../models/layer');
 const Pad = require('../models/pad');
 const PartisiPanjang = require('../models/partisiPanjang');
 const PartisiLebar = require('../models/partisiLebar');
-// GET all mastercards
+const { Op } = require('sequelize');
+
+// GET all mastercards WITH PAGINATION
 exports.getAll = async (req, res) => {
   try {
+    // Ambil query parameters
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const search = req.query.search || '';
+    const offset = (page - 1) * limit;
+
+    // Setup where clause untuk search
+    const whereClause = {
+      is_deleted: false
+    };
+
+    if (search) {
+      whereClause[Op.or] = [
+        { nomc: { [Op.iLike]: `%${search}%` } },
+        { nama_barang: { [Op.iLike]: `%${search}%` } }
+      ];
+    }
+
+    // Count total items
+    const total = await Mastercard.count({ where: whereClause });
+
+    // Fetch mastercards with includes
     const mastercards = await Mastercard.findAll({
-      where: { is_deleted: false },
+      where: whereClause,
       include: [
         { model: Customer, as: 'customer' },
         { model: TypeBox, as: 'typeBox' },
         { model: Flute, as: 'flute' },
         { model: PaperSpec, as: 'innerPaper' },
         { model: PaperSpec, as: 'mediumPaper' },
-        { model: PaperSpec, as: 'outerPaper' }
-      ]
+        { model: PaperSpec, as: 'outerPaper' },
+        // Include data opsional - tanpa specify attributes biar aman
+        { 
+          model: Layer, 
+          as: 'layers',
+          required: false
+        },
+        { 
+          model: Pad, 
+          as: 'pads',
+          required: false
+        },
+        { 
+          model: PartisiPanjang, 
+          as: 'partisiPanjang',
+          required: false
+        },
+        { 
+          model: PartisiLebar, 
+          as: 'partisiLebar',
+          required: false
+        }
+      ],
+      limit,
+      offset,
+      order: [['created_at', 'DESC']]
     });
-    res.json(mastercards);
+
+    // Return dengan format pagination
+    res.json({
+      items: mastercards,
+      currentPage: page,
+      totalPages: Math.ceil(total / limit),
+      totalItems: total
+    });
+
   } catch (error) {
-    res.status(500).json({ message: 'Error retrieving mastercards', error });
+    console.error('Error retrieving mastercards:', error);
+    res.status(500).json({ 
+      message: 'Error retrieving mastercards', 
+      error: error.message 
+    });
   }
 };
 
 // GET single mastercard by PK (nomc)
-// Di mastercardController.js, update fungsi getByNomc:
 exports.getByNomc = async (req, res) => {
   try {
     const mastercard = await Mastercard.findOne({
@@ -41,31 +100,47 @@ exports.getByNomc = async (req, res) => {
         { model: PaperSpec, as: 'innerPaper' },
         { model: PaperSpec, as: 'mediumPaper' },
         { model: PaperSpec, as: 'outerPaper' },
-        // Tambahkan data opsional
-        { model: Layer, as: 'layers', include: [
-          { model: Flute, as: 'flute' },
-          { model: PaperSpec, as: 'innerPaper' },
-          { model: PaperSpec, as: 'mediumPaper' },
-          { model: PaperSpec, as: 'outerPaper' }
-        ]},
-        { model: Pad, as: 'pads', include: [
-          { model: Flute, as: 'flute' },
-          { model: PaperSpec, as: 'innerPaper' },
-          { model: PaperSpec, as: 'mediumPaper' },
-          { model: PaperSpec, as: 'outerPaper' }
-        ]},
-        { model: PartisiPanjang, as: 'partisiPanjang', include: [
-          { model: Flute, as: 'flute' },
-          { model: PaperSpec, as: 'innerPaper' },
-          { model: PaperSpec, as: 'mediumPaper' },
-          { model: PaperSpec, as: 'outerPaper' }
-        ]},
-        { model: PartisiLebar, as: 'partisiLebar', include: [
-          { model: Flute, as: 'flute' },
-          { model: PaperSpec, as: 'innerPaper' },
-          { model: PaperSpec, as: 'mediumPaper' },
-          { model: PaperSpec, as: 'outerPaper' }
-        ]}
+        // Tambahkan data opsional dengan detail lengkap
+        { 
+          model: Layer, 
+          as: 'layers', 
+          include: [
+            { model: Flute, as: 'flute' },
+            { model: PaperSpec, as: 'innerPaper' },
+            { model: PaperSpec, as: 'mediumPaper' },
+            { model: PaperSpec, as: 'outerPaper' }
+          ]
+        },
+        { 
+          model: Pad, 
+          as: 'pads', 
+          include: [
+            { model: Flute, as: 'flute' },
+            { model: PaperSpec, as: 'innerPaper' },
+            { model: PaperSpec, as: 'mediumPaper' },
+            { model: PaperSpec, as: 'outerPaper' }
+          ]
+        },
+        { 
+          model: PartisiPanjang, 
+          as: 'partisiPanjang', 
+          include: [
+            { model: Flute, as: 'flute' },
+            { model: PaperSpec, as: 'innerPaper' },
+            { model: PaperSpec, as: 'mediumPaper' },
+            { model: PaperSpec, as: 'outerPaper' }
+          ]
+        },
+        { 
+          model: PartisiLebar, 
+          as: 'partisiLebar', 
+          include: [
+            { model: Flute, as: 'flute' },
+            { model: PaperSpec, as: 'innerPaper' },
+            { model: PaperSpec, as: 'mediumPaper' },
+            { model: PaperSpec, as: 'outerPaper' }
+          ]
+        }
       ]
     });
 
@@ -75,7 +150,11 @@ exports.getByNomc = async (req, res) => {
 
     res.json(mastercard);
   } catch (error) {
-    res.status(500).json({ message: 'Error retrieving mastercard', error });
+    console.error('Error retrieving mastercard:', error);
+    res.status(500).json({ 
+      message: 'Error retrieving mastercard', 
+      error: error.message 
+    });
   }
 };
 
@@ -84,7 +163,7 @@ exports.create = async (req, res) => {
   try {
     console.log("Received data:", JSON.stringify(req.body, null, 2));
     
-    // PERBAIKAN: Pastikan colors_count sesuai dengan jumlah warna yang diisi
+    // Pastikan colors_count sesuai dengan jumlah warna yang diisi
     const colors = [];
     if (req.body.warna_1) colors.push(req.body.warna_1);
     if (req.body.warna_2) colors.push(req.body.warna_2);
@@ -93,12 +172,29 @@ exports.create = async (req, res) => {
     
     const mastercardData = {
       ...req.body,
-      colors_count: colors.length, // PERBAIKAN: Set berdasarkan jumlah warna aktual
-      colors: colors.length > 0 ? colors : null // PERBAIKAN: Simpan sebagai JSONB array
+      colors_count: colors.length,
+      colors: colors.length > 0 ? colors : null
     };
 
     const newMastercard = await Mastercard.create(mastercardData);
-    res.status(201).json(newMastercard);
+    
+    // Fetch dengan relasi untuk response
+    const mastercardWithRelations = await Mastercard.findOne({
+      where: { nomc: newMastercard.nomc },
+      include: [
+        { model: Customer, as: 'customer' },
+        { model: TypeBox, as: 'typeBox' },
+        { model: Flute, as: 'flute' },
+        { model: PaperSpec, as: 'innerPaper' },
+        { model: PaperSpec, as: 'mediumPaper' },
+        { model: PaperSpec, as: 'outerPaper' }
+      ]
+    });
+
+    res.status(201).json({
+      message: 'Mastercard created successfully',
+      data: mastercardWithRelations
+    });
   } catch (error) {
     console.error("Error creating mastercard:", error);
     res.status(500).json({ 
@@ -122,14 +218,49 @@ exports.update = async (req, res) => {
 
     // Kalau sudah terkunci, tidak bisa update
     if (mastercard.is_lock) {
-      return res.status(403).json({ message: 'This mastercard is locked and cannot be updated' });
+      return res.status(403).json({ 
+        message: 'This mastercard is locked and cannot be updated' 
+      });
     }
 
-    await mastercard.update(req.body);
+    // Update colors_count jika ada perubahan warna
+    const colors = [];
+    if (req.body.warna_1) colors.push(req.body.warna_1);
+    if (req.body.warna_2) colors.push(req.body.warna_2);
+    if (req.body.warna_3) colors.push(req.body.warna_3);
+    if (req.body.warna_4) colors.push(req.body.warna_4);
 
-    res.json(mastercard);
+    const updateData = {
+      ...req.body,
+      colors_count: colors.length,
+      colors: colors.length > 0 ? colors : null
+    };
+
+    await mastercard.update(updateData);
+
+    // Fetch dengan relasi untuk response
+    const updatedMastercard = await Mastercard.findOne({
+      where: { nomc: req.params.nomc },
+      include: [
+        { model: Customer, as: 'customer' },
+        { model: TypeBox, as: 'typeBox' },
+        { model: Flute, as: 'flute' },
+        { model: PaperSpec, as: 'innerPaper' },
+        { model: PaperSpec, as: 'mediumPaper' },
+        { model: PaperSpec, as: 'outerPaper' }
+      ]
+    });
+
+    res.json({
+      message: 'Mastercard updated successfully',
+      data: updatedMastercard
+    });
   } catch (error) {
-    res.status(500).json({ message: 'Error updating mastercard', error });
+    console.error('Error updating mastercard:', error);
+    res.status(500).json({ 
+      message: 'Error updating mastercard', 
+      error: error.message 
+    });
   }
 };
 
@@ -152,16 +283,16 @@ exports.clone = async (req, res) => {
 
     // Convert ke plain object
     let originalData = original.toJSON();
-    delete originalData.nomc;       // PK harus unik → dihapus biar bisa ganti
+    delete originalData.nomc;
     delete originalData.created_at;
     delete originalData.updated_at;
     delete originalData.updated_by;
 
-    // Data baru hasil clone (boleh override beberapa field dari body)
+    // Data baru hasil clone
     const clonedData = {
       ...originalData,
       ...req.body,
-      is_lock: false,  // hasil clone default masih bisa diubah
+      is_lock: false,
       created_by: req.body.created_by || originalData.created_by
     };
 
@@ -176,6 +307,10 @@ exports.clone = async (req, res) => {
 
   } catch (error) {
     await t.rollback();
-    res.status(500).json({ message: 'Error cloning mastercard', error });
+    console.error('Error cloning mastercard:', error);
+    res.status(500).json({ 
+      message: 'Error cloning mastercard', 
+      error: error.message 
+    });
   }
 };
