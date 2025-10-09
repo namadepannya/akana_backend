@@ -6,6 +6,8 @@ const mastercardController = require('../controllers/mastercardController');
 // route/mastercards.js
 router.get('/', authMiddleware, mastercardController.getAll);
 
+// router.get('/next-nomc', authMiddleware, mastercardController.getNextNomc);
+
 // GET single mastercard by nomc
 router.get('/:nomc', authMiddleware, mastercardController.getByNomc);
 
@@ -18,5 +20,7 @@ router.put('/:nomc', authMiddleware, roleMiddleware(['admin']), mastercardContro
 // CLONE mastercard (admin only)
 router.post('/:nomc/clone', authMiddleware, roleMiddleware(['admin']), mastercardController.clone);
 
+// Apakah ada route DELETE ini?
+router.delete('/:nomc', authMiddleware, roleMiddleware(['admin']), mastercardController.delete);
 
 module.exports = router;
