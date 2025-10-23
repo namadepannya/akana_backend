@@ -5,7 +5,6 @@ const logger = require('morgan');
 const cors = require('cors');
 const createError = require('http-errors');
 
-// ✅ HANYA BUTUH 1 BARIS INI SAJA
 require('./models'); // Setup semua models + relations
 
 // Routes
@@ -21,6 +20,7 @@ const costumersRouter = require('./routes/costumers');
 const paperSpecRouter = require('./routes/paperSpecs');
 const fluteRouter = require('./routes/flutes');
 const mastercardRouter = require('./routes/mastercards');
+const orderRouter = require('./routes/orders');
 
 const app = express();
 
@@ -48,6 +48,7 @@ app.use('/costumers', costumersRouter);
 app.use('/paperspec', paperSpecRouter);
 app.use('/flutes', fluteRouter);
 app.use('/mastercards', mastercardRouter);
+app.use('/orders', orderRouter); 
 app.use("/api/layers", layerRoutes);
 app.use("/api/pads", padRoutes);
 app.use("/api/partisi_panjang", partisiPanjangRoutes);

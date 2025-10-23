@@ -1,6 +1,6 @@
+// models/order.js
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
-const Mastercard = require('./mastercard');
 
 const Order = sequelize.define('Order', {
   id: {
@@ -9,25 +9,29 @@ const Order = sequelize.define('Order', {
     autoIncrement: true
   },
   no_po: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(100),
     allowNull: false,
-    unique: true
+    unique: true,
+    // ✅ Default value dari function PostgreSQL (akan kita buat)
+    defaultValue: sequelize.literal("generate_no_po()")
   },
   no_mc: {
     type: DataTypes.STRING(50),
     allowNull: false,
     references: {
-      model: Mastercard,
+      model: 'mastercards',
       key: 'nomc'
     }
   },
   harga: {
-    type: DataTypes.DECIMAL(15,2),
-    allowNull: false
+    type: DataTypes.DECIMAL(15, 2),
+    allowNull: false,
+    defaultValue: 0
   },
   qty: {
     type: DataTypes.INTEGER,
-    allowNull: false
+    allowNull: false,
+    defaultValue: 0
   },
   is_deleted: {
     type: DataTypes.BOOLEAN,
@@ -38,8 +42,5 @@ const Order = sequelize.define('Order', {
   timestamps: true,
   tableName: 'orders'
 });
-
-// RELATIONS
-Order.belongsTo(Mastercard, { foreignKey: 'no_mc', targetKey: 'nomc', as: 'mastercard' });
 
 module.exports = Order;

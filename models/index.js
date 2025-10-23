@@ -11,6 +11,7 @@ const Layer = require('./layer');
 const Pad = require('./pad');
 const PartisiPanjang = require('./partisiPanjang');
 const PartisiLebar = require('./partisiLebar');
+const Order = require('./order'); 
 
 // ========== SETUP SEMUA RELATIONS DI SINI ==========
 
@@ -59,6 +60,10 @@ PartisiLebar.belongsTo(PaperSpec, { foreignKey: 'inner_paper_id', as: 'innerPape
 PartisiLebar.belongsTo(PaperSpec, { foreignKey: 'medium_paper_id', as: 'mediumPaper' });
 PartisiLebar.belongsTo(PaperSpec, { foreignKey: 'outer_paper_id', as: 'outerPaper' });
 
+// ✅ ORDER RELATIONS
+Order.belongsTo(Mastercard, { foreignKey: 'no_mc', as: 'mastercard' });
+Mastercard.hasMany(Order, { foreignKey: 'no_mc', as: 'orders' });
+
 console.log('✅ All model relations setup successfully');
 
 module.exports = {
@@ -71,5 +76,6 @@ module.exports = {
   Layer,
   Pad,
   PartisiPanjang,
-  PartisiLebar
+  PartisiLebar,
+  Order
 };
