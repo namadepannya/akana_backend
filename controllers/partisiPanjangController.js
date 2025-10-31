@@ -55,6 +55,7 @@ exports.create = async (req, res) => {
           nomc,
           ukuran: item.ukuran,
           qty: item.qty,
+          jumlah_lubang: item.jumlah_lubang || null,
           flutes_id: item.flutes_id,
           inner_paper_id: item.inner_paper_id,
           medium_paper_id: item.medium_paper_id,

@@ -13,6 +13,7 @@ const PartisiLebar = sequelize.define('PartisiLebar', {
   },
   ukuran: { type: DataTypes.INTEGER },
   qty: { type: DataTypes.INTEGER },
+  jumlah_lubang: { type: DataTypes.INTEGER },
   flutes_id: { type: DataTypes.INTEGER },
   inner_paper_id: { type: DataTypes.INTEGER },
   medium_paper_id: { type: DataTypes.INTEGER },
