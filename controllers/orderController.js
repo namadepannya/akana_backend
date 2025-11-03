@@ -6,9 +6,13 @@ const Customer = require('../models/customer');
 const TypeBox = require('../models/typeBox');
 const Flute = require('../models/flute');
 const PaperSpec = require('../models/PaperSpec');
+const Layer = require('../models/layer');
+const Pad = require('../models/pad');
+const PartisiPanjang = require('../models/partisiPanjang');
+const PartisiLebar = require('../models/partisiLebar');
 const { Op } = require('sequelize');
 
-// ✅ Helper function untuk generate NO_PO berikutnya
+// Helper function untuk generate NO_PO berikutnya
 async function getNextNoPo() {
   try {
     const result = await Order.sequelize.query(
@@ -45,7 +49,7 @@ exports.getAll = async (req, res) => {
     // Count total items
     const total = await Order.count({ where: whereClause });
 
-    // Fetch orders with mastercard relations
+    // Fetch orders with mastercard relations including optional data
     const orders = await Order.findAll({
       where: whereClause,
       include: [
@@ -58,7 +62,52 @@ exports.getAll = async (req, res) => {
             { model: Flute, as: 'flute' },
             { model: PaperSpec, as: 'innerPaper' },
             { model: PaperSpec, as: 'mediumPaper' },
-            { model: PaperSpec, as: 'outerPaper' }
+            { model: PaperSpec, as: 'outerPaper' },
+            // Tambahkan relasi optional data
+            { 
+              model: Layer, 
+              as: 'layers',
+              required: false,
+              include: [
+                { model: Flute, as: 'flute' },
+                { model: PaperSpec, as: 'innerPaper' },
+                { model: PaperSpec, as: 'mediumPaper' },
+                { model: PaperSpec, as: 'outerPaper' }
+              ]
+            },
+            { 
+              model: Pad, 
+              as: 'pads',
+              required: false,
+              include: [
+                { model: Flute, as: 'flute' },
+                { model: PaperSpec, as: 'innerPaper' },
+                { model: PaperSpec, as: 'mediumPaper' },
+                { model: PaperSpec, as: 'outerPaper' }
+              ]
+            },
+            { 
+              model: PartisiPanjang, 
+              as: 'partisiPanjang',
+              required: false,
+              include: [
+                { model: Flute, as: 'flute' },
+                { model: PaperSpec, as: 'innerPaper' },
+                { model: PaperSpec, as: 'mediumPaper' },
+                { model: PaperSpec, as: 'outerPaper' }
+              ]
+            },
+            { 
+              model: PartisiLebar, 
+              as: 'partisiLebar',
+              required: false,
+              include: [
+                { model: Flute, as: 'flute' },
+                { model: PaperSpec, as: 'innerPaper' },
+                { model: PaperSpec, as: 'mediumPaper' },
+                { model: PaperSpec, as: 'outerPaper' }
+              ]
+            }
           ]
         }
       ],
@@ -98,7 +147,52 @@ exports.getById = async (req, res) => {
             { model: Flute, as: 'flute' },
             { model: PaperSpec, as: 'innerPaper' },
             { model: PaperSpec, as: 'mediumPaper' },
-            { model: PaperSpec, as: 'outerPaper' }
+            { model: PaperSpec, as: 'outerPaper' },
+            // Tambahkan relasi optional data
+            { 
+              model: Layer, 
+              as: 'layers',
+              required: false,
+              include: [
+                { model: Flute, as: 'flute' },
+                { model: PaperSpec, as: 'innerPaper' },
+                { model: PaperSpec, as: 'mediumPaper' },
+                { model: PaperSpec, as: 'outerPaper' }
+              ]
+            },
+            { 
+              model: Pad, 
+              as: 'pads',
+              required: false,
+              include: [
+                { model: Flute, as: 'flute' },
+                { model: PaperSpec, as: 'innerPaper' },
+                { model: PaperSpec, as: 'mediumPaper' },
+                { model: PaperSpec, as: 'outerPaper' }
+              ]
+            },
+            { 
+              model: PartisiPanjang, 
+              as: 'partisiPanjang',
+              required: false,
+              include: [
+                { model: Flute, as: 'flute' },
+                { model: PaperSpec, as: 'innerPaper' },
+                { model: PaperSpec, as: 'mediumPaper' },
+                { model: PaperSpec, as: 'outerPaper' }
+              ]
+            },
+            { 
+              model: PartisiLebar, 
+              as: 'partisiLebar',
+              required: false,
+              include: [
+                { model: Flute, as: 'flute' },
+                { model: PaperSpec, as: 'innerPaper' },
+                { model: PaperSpec, as: 'mediumPaper' },
+                { model: PaperSpec, as: 'outerPaper' }
+              ]
+            }
           ]
         }
       ]
@@ -123,7 +217,7 @@ exports.create = async (req, res) => {
   try {
     console.log("Received order data:", JSON.stringify(req.body, null, 2));
     
-    // ✅ Generate NO_PO otomatis
+    // Generate NO_PO otomatis
     const no_po = await getNextNoPo();
     
     // Validasi mastercard exists
@@ -175,7 +269,7 @@ exports.create = async (req, res) => {
   }
 };
 
-// ❌ UPDATE DISABLED - Untuk mencegah manipulasi data order
+// UPDATE DISABLED - Untuk mencegah manipulasi data order
 // Order yang sudah dibuat tidak bisa diubah, hanya bisa dihapus (soft delete)
 
 // DELETE order (soft delete)
@@ -212,7 +306,7 @@ exports.delete = async (req, res) => {
   }
 };
 
-// ✅ BONUS: Get next NO_PO (untuk preview di frontend)
+// BONUS: Get next NO_PO (untuk preview di frontend)
 exports.getNextNoPo = async (req, res) => {
   try {
     const nextNoPo = await getNextNoPo();
