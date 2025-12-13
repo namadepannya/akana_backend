@@ -3,6 +3,7 @@ var express = require('express');
 var router = express.Router();
 const { authMiddleware, roleMiddleware } = require('../middleware/auth');
 const orderController = require('../controllers/orderController');
+const upload = require('../config/upload');
 
 // GET all orders (dengan pagination & search)
 router.get('/', authMiddleware, orderController.getAll);
@@ -13,6 +14,9 @@ router.get('/next-po', authMiddleware, orderController.getNextNoPo);
 
 // GET total count orders
 router.get('/count', authMiddleware, orderController.getCount);
+
+// Upload bukti penerimaan
+router.post('/:id/upload-bukti', authMiddleware, roleMiddleware(['admin']), upload.single('bukti'), orderController.uploadBukti);
 
 // GET single order by ID
 router.get('/:id', authMiddleware, orderController.getById);

@@ -335,3 +335,39 @@ exports.getCount = async (req, res) => {
     });
   }
 };
+
+// Upload bukti penerimaan
+exports.uploadBukti = async (req, res) => {
+  try {
+    const id = req.params.id;
+    
+    if (!req.file) {
+      return res.status(400).json({ message: 'File tidak ditemukan' });
+    }
+
+    const order = await Order.findOne({
+      where: { id, is_deleted: false }
+    });
+
+    if (!order) {
+      return res.status(404).json({ message: 'Order not found' });
+    }
+
+    // Update status dan path file
+    await order.update({
+      bukti_penerimaan: req.file.path,
+      status: 'berhasil'
+    });
+
+    res.json({
+      message: 'Bukti penerimaan berhasil diupload',
+      data: order
+    });
+  } catch (error) {
+    console.error('Error uploading bukti:', error);
+    res.status(500).json({
+      message: 'Error uploading bukti',
+      error: error.message
+    });
+  }
+};

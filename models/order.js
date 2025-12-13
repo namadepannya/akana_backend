@@ -33,6 +33,17 @@ const Order = sequelize.define('Order', {
     allowNull: false,
     defaultValue: 0
   },
+  status: {
+  type: DataTypes.STRING(20),
+  defaultValue: 'proses',
+  validate: {
+    isIn: [['proses', 'berhasil']]
+  }
+},
+bukti_penerimaan: {
+  type: DataTypes.STRING(255),
+  allowNull: true
+},
   is_deleted: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
