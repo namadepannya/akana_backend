@@ -463,3 +463,19 @@ exports.delete = async (req, res) => {
     });
   }
 };
+
+// GET total count mastercards (untuk dashboard)
+exports.getCount = async (req, res) => {
+  try {
+    const count = await Mastercard.count({ 
+      where: { is_deleted: false } 
+    });
+    res.json({ count });
+  } catch (error) {
+    console.error('Error getting mastercards count:', error);
+    res.status(500).json({ 
+      message: 'Error getting mastercards count', 
+      error: error.message 
+    });
+  }
+};

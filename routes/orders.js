@@ -11,6 +11,9 @@ router.get('/', authMiddleware, orderController.getAll);
 // Karena kalau setelah /:id, Express akan menganggap "next-po" sebagai ID
 router.get('/next-po', authMiddleware, orderController.getNextNoPo);
 
+// GET total count orders
+router.get('/count', authMiddleware, orderController.getCount);
+
 // GET single order by ID
 router.get('/:id', authMiddleware, orderController.getById);
 

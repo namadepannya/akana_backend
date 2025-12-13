@@ -6,7 +6,8 @@ const mastercardController = require('../controllers/mastercardController');
 // route/mastercards.js
 router.get('/', authMiddleware, mastercardController.getAll);
 
-// router.get('/next-nomc', authMiddleware, mastercardController.getNextNomc);
+// GET total count mastercards
+router.get('/count', authMiddleware, mastercardController.getCount);
 
 // GET single mastercard by nomc
 router.get('/:nomc', authMiddleware, mastercardController.getByNomc);

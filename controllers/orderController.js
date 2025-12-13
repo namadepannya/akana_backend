@@ -319,3 +319,19 @@ exports.getNextNoPo = async (req, res) => {
     });
   }
 };
+
+// GET total count orders (untuk dashboard)
+exports.getCount = async (req, res) => {
+  try {
+    const count = await Order.count({ 
+      where: { is_deleted: false } 
+    });
+    res.json({ count });
+  } catch (error) {
+    console.error('Error getting orders count:', error);
+    res.status(500).json({ 
+      message: 'Error getting orders count', 
+      error: error.message 
+    });
+  }
+};
