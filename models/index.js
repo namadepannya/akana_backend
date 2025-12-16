@@ -12,6 +12,7 @@ const Pad = require('./pad');
 const PartisiPanjang = require('./partisiPanjang');
 const PartisiLebar = require('./partisiLebar');
 const Order = require('./order'); 
+const User = require('./User');
 
 // ========== SETUP SEMUA RELATIONS DI SINI ==========
 
@@ -22,6 +23,8 @@ Mastercard.belongsTo(Flute, { foreignKey: 'flute_id', as: 'flute' });
 Mastercard.belongsTo(PaperSpec, { foreignKey: 'inner_paper_id', as: 'innerPaper' });
 Mastercard.belongsTo(PaperSpec, { foreignKey: 'medium_paper_id', as: 'mediumPaper' });
 Mastercard.belongsTo(PaperSpec, { foreignKey: 'outer_paper_id', as: 'outerPaper' });
+Mastercard.belongsTo(User, { foreignKey: 'created_by', as: 'createdBy' });
+Mastercard.belongsTo(User, { foreignKey: 'updated_by', as: 'updatedBy' });
 
 // FLUTE RELATIONS - PINDAHKAN KE SINI
 Flute.belongsTo(TypeBox, { foreignKey: 'type_box_id', as: 'typeBox' });
@@ -61,6 +64,7 @@ PartisiLebar.belongsTo(PaperSpec, { foreignKey: 'medium_paper_id', as: 'mediumPa
 PartisiLebar.belongsTo(PaperSpec, { foreignKey: 'outer_paper_id', as: 'outerPaper' });
 
 // ✅ ORDER RELATIONS
+Order.belongsTo(User, { foreignKey: 'created_by', as: 'creator'});
 Order.belongsTo(Mastercard, { foreignKey: 'no_mc', as: 'mastercard' });
 Mastercard.hasMany(Order, { foreignKey: 'no_mc', as: 'orders' });
 
@@ -77,5 +81,6 @@ module.exports = {
   Pad,
   PartisiPanjang,
   PartisiLebar,
-  Order
+  Order,
+  User
 };

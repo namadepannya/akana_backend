@@ -1,5 +1,6 @@
 // controllers/orderController.js
 require('../models/index'); 
+const User = require('../models/User');
 const Order = require('../models/order');
 const Mastercard = require('../models/mastercard');
 const Customer = require('../models/customer');
@@ -53,6 +54,11 @@ exports.getAll = async (req, res) => {
     const orders = await Order.findAll({
       where: whereClause,
       include: [
+            {
+            model: User,
+            as: 'creator',
+            attributes: ['id', 'name', 'email', 'role']
+          },
         { 
           model: Mastercard, 
           as: 'mastercard',
@@ -63,7 +69,6 @@ exports.getAll = async (req, res) => {
             { model: PaperSpec, as: 'innerPaper' },
             { model: PaperSpec, as: 'mediumPaper' },
             { model: PaperSpec, as: 'outerPaper' },
-            // Tambahkan relasi optional data
             { 
               model: Layer, 
               as: 'layers',
@@ -138,6 +143,11 @@ exports.getById = async (req, res) => {
     const order = await Order.findOne({
       where: { id: req.params.id, is_deleted: false },
       include: [
+        {
+            model: User,
+            as: 'creator',
+            attributes: ['id', 'name', 'email', 'role']
+          },
         { 
           model: Mastercard, 
           as: 'mastercard',
@@ -148,7 +158,6 @@ exports.getById = async (req, res) => {
             { model: PaperSpec, as: 'innerPaper' },
             { model: PaperSpec, as: 'mediumPaper' },
             { model: PaperSpec, as: 'outerPaper' },
-            // Tambahkan relasi optional data
             { 
               model: Layer, 
               as: 'layers',
@@ -231,12 +240,13 @@ exports.create = async (req, res) => {
       });
     }
 
-    const orderData = {
-      no_po, // Auto-generated
-      no_mc: req.body.no_mc,
-      harga: parseFloat(req.body.harga) || 0,
-      qty: parseInt(req.body.qty) || 0
-    };
+      const orderData = {
+        no_po,
+        no_mc: req.body.no_mc,
+        harga: parseFloat(req.body.harga) || 0,
+        qty: parseInt(req.body.qty) || 0,
+        created_by: req.user?.id || null  // ← TAMBAH INI
+      };
 
     const newOrder = await Order.create(orderData);
     
@@ -249,7 +259,8 @@ exports.create = async (req, res) => {
           as: 'mastercard',
           include: [
             { model: Customer, as: 'customer' },
-            { model: TypeBox, as: 'typeBox' }
+            { model: TypeBox, as: 'typeBox' },
+            // { model: User, as: 'creator', attributes: ['id', 'name', 'email', 'role']},
           ]
         }
       ]
@@ -368,6 +379,84 @@ exports.uploadBukti = async (req, res) => {
     res.status(500).json({
       message: 'Error uploading bukti',
       error: error.message
+    });
+  }
+};
+
+// Get statistik order bulanan
+exports.getMonthlyStats = async (req, res) => {
+  try {
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+    
+    const result = await Order.sequelize.query(`
+      SELECT 
+        EXTRACT(MONTH FROM created_at) as month,
+        COUNT(*) as total_orders,
+        SUM(harga * qty) as total_revenue
+      FROM orders
+      WHERE is_deleted = false 
+        AND EXTRACT(YEAR FROM created_at) = :year
+      GROUP BY month
+      ORDER BY month
+    `, {
+      replacements: { year },
+      type: Order.sequelize.QueryTypes.SELECT
+    });
+
+    // Fill missing months with 0
+    const monthlyData = Array.from({ length: 12 }, (_, i) => ({
+      month: i + 1,
+      total_orders: 0,
+      total_revenue: 0
+    }));
+
+    result.forEach(row => {
+      const monthIndex = parseInt(row.month) - 1;
+      monthlyData[monthIndex] = {
+        month: parseInt(row.month),
+        total_orders: parseInt(row.total_orders),
+        total_revenue: parseFloat(row.total_revenue)
+      };
+    });
+
+    res.json({ year, data: monthlyData });
+  } catch (error) {
+    console.error('Error getting monthly stats:', error);
+    res.status(500).json({ 
+      message: 'Error getting monthly stats', 
+      error: error.message 
+    });
+  }
+};
+
+// Get statistik order tahunan
+exports.getYearlyStats = async (req, res) => {
+  try {
+    const result = await Order.sequelize.query(`
+      SELECT 
+        EXTRACT(YEAR FROM created_at) as year,
+        COUNT(*) as total_orders,
+        SUM(harga * qty) as total_revenue
+      FROM orders
+      WHERE is_deleted = false
+      GROUP BY year
+      ORDER BY year
+    `, {
+      type: Order.sequelize.QueryTypes.SELECT
+    });
+
+    const yearlyData = result.map(row => ({
+      year: parseInt(row.year),
+      total_orders: parseInt(row.total_orders),
+      total_revenue: parseFloat(row.total_revenue)
+    }));
+
+    res.json({ data: yearlyData });
+  } catch (error) {
+    console.error('Error getting yearly stats:', error);
+    res.status(500).json({ 
+      message: 'Error getting yearly stats', 
+      error: error.message 
     });
   }
 };

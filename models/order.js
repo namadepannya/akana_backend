@@ -40,6 +40,14 @@ const Order = sequelize.define('Order', {
     isIn: [['proses', 'berhasil']]
   }
 },
+created_by: {
+  type: DataTypes.INTEGER,
+  allowNull: true,
+  references: {
+    model: 'users',
+    key: 'id'
+  }
+},
 bukti_penerimaan: {
   type: DataTypes.STRING(255),
   allowNull: true

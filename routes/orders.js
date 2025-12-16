@@ -15,6 +15,10 @@ router.get('/next-po', authMiddleware, orderController.getNextNoPo);
 // GET total count orders
 router.get('/count', authMiddleware, orderController.getCount);
 
+// Stats routes
+router.get('/stats/monthly', authMiddleware, orderController.getMonthlyStats);
+router.get('/stats/yearly', authMiddleware, orderController.getYearlyStats);
+
 // Upload bukti penerimaan
 router.post('/:id/upload-bukti', authMiddleware, roleMiddleware(['admin']), upload.single('bukti'), orderController.uploadBukti);
 

@@ -1,5 +1,6 @@
 require('../models/index'); 
 const Mastercard = require('../models/mastercard');
+const User = require('../models/User'); 
 const Customer = require('../models/customer');
 const TypeBox = require('../models/typeBox');
 const Flute = require('../models/flute');
@@ -53,6 +54,11 @@ exports.getAll = async (req, res) => {
     const mastercards = await Mastercard.findAll({
       where: whereClause,
       include: [
+            {
+          model: User,
+          as: 'createdBy',
+          attributes: ['id', 'name', 'email', 'role']
+        },
         { model: Customer, as: 'customer' },
         { model: TypeBox, as: 'typeBox' },
         { model: Flute, as: 'flute' },
