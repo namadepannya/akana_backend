@@ -32,7 +32,15 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+
+// ✅ Static file serving untuk folder public
 app.use(express.static(path.join(__dirname, 'public')));
+
+// ✅ PENTING: Static file serving untuk folder uploads
+// Ini memungkinkan akses file via URL: http://localhost:3001/uploads/namafile.jpg
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// CORS configuration
 app.use(cors({
   origin: ['http://localhost:5174','http://localhost:5173'],
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
