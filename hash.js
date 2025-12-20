@@ -1,4 +1,4 @@
-// hash.js
+
 // const bcrypt = require("bcrypt");
 
 // const password = "0852114477";
