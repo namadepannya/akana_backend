@@ -289,7 +289,7 @@ exports.update = async (req, res) => {
   }
 };
 
-// ✅ TAMBAHAN: Endpoint untuk get next NoMC
+
 exports.getNextNomc = async (req, res) => {
   try {
     const nextNomc = await getNextNomc();
@@ -307,7 +307,6 @@ exports.clone = async (req, res) => {
   try {
     const originalNomc = req.params.nomc;
     
-    // ✅ PERUBAHAN: Generate NoMC baru otomatis
     const newNomc = await getNextNomc();
 
     // Find original mastercard
@@ -334,7 +333,7 @@ exports.clone = async (req, res) => {
 
     // Create cloned mastercard with auto-generated NoMC
     const clonedMastercard = await Mastercard.create({
-      nomc: newNomc, // ✅ PERUBAHAN: Gunakan NoMC yang di-generate
+      nomc: newNomc, 
       customer_id: mastercardData.customer_id,
       nama_barang: mastercardData.nama_barang,
       type_box_id: mastercardData.type_box_id || null,
@@ -354,6 +353,7 @@ exports.clone = async (req, res) => {
       warna_2: mastercardData.warna_2 || null,
       warna_3: mastercardData.warna_3 || null,
       warna_4: mastercardData.warna_4 || null,
+      notes: req.body.notes || null,
       is_lock: false,
       created_by: req.body.created_by || original.created_by
     }, { transaction: t });

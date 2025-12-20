@@ -6,7 +6,6 @@ const Mastercard = sequelize.define('Mastercard', {
     type: DataTypes.STRING(50),
     primaryKey: true,
     allowNull: false,
-    // ✅ TAMBAHAN: Default value dari function PostgreSQL
     defaultValue: sequelize.literal("generate_nomc()")
   },
   customer_id: { type: DataTypes.INTEGER },
@@ -30,6 +29,7 @@ const Mastercard = sequelize.define('Mastercard', {
   type_packing: { type: DataTypes.STRING(100) },
   created_by: { type: DataTypes.INTEGER },
   updated_by: { type: DataTypes.INTEGER },
+  notes: { type: DataTypes.TEXT, allowNull: true },
   is_deleted: { type: DataTypes.BOOLEAN, defaultValue: false },
   is_lock: { type: DataTypes.BOOLEAN, defaultValue: false }
 }, {
